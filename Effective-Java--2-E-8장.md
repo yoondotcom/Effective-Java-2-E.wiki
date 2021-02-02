@@ -56,3 +56,47 @@ for (int i = 0; n = expensiveComputation(); i < n; i++ ) {
 ```
 > - 변수 i와 n의 유효범위는 for문 안으로 제한됨
 > - n의 값을 미리 계산해 넣어두고 사용함으로써 매번 재계산 할 필요가 
+* 메서드의 크기를 줄이고 특정한 기능에 집중
+
+## for문 보다는 for-each문을 사용하라
+* for-each문은 전통적인 for문에 비해 명료하고 버그 발생 가능성도 적으며, 성능도 for문에 뒤지지 않음
+
+ex5) 컬렉션이나 배열 순회 시 예제
+```java
+// 컬렉션이나 배열 순회할 때는 이 숙어를 따르자
+for (Element e : elements) {
+    doSomthing(e);
+}
+```
+> - for-each문에서 ‘:’ 기호는 “안에있는(in)" 의 의미
+> - 해석 : elements 안에 있는 e 각각에 대해서 순회
+
+ex6) 두 개의 컬렉션에 대한 순환문을 중첩시킬 때 발생하는 버그
+```java
+enum Suit { CLUB, DIAMOND, HEART, SPADE }
+enum Rank { ACE, DEUCE, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT,
+    NINE, TEN, JACK, QUEEN, KING }
+...
+Collection<Suit> suits = Arrays.asList(Suit.values());
+Collection<Rank> ranks = Arrays.asList(Rank.values());
+
+List<Card> deck = new ArrayList<Card>();
+for (Iterator<Suit> i = suits.iterator(); i.hasNext(); )
+    for (Iterator<Rank> j = ranks.iterator(); j.hasNext(); )
+deck.add(new Card(i.next, j.next()));
+```
+> - 바깥족 순환문 안에서 카드 종류별로 4회 호출되어야 하는데, 안쪽 순환문에서 호출되어 카드 숫자별로 13회 호출됨
+> - NoSuchElementException 발생
+
+ex7) 두 개의 컬렉션에 대한 순환문을 중첩시킬 때 발생하는 버그2
+```java
+// 주사위를 두 번 굴렸을 때 얻을 수 있는 모든 조합 출력
+enum Face { ONE, TWO, THREE, FOUR, FIVE, SIX }
+...
+Collection<Face> faces = Arrays.asList(Face.values());
+
+for (Iterator<Face> i = faces.iterator(); i.hasNext(); )
+    for (Iterator<Face> j = faces.iterator(); j.hasNext(); )
+System.out.println(i.next() + " " + j.next());
+```
+> - 위 프로그램은 예외를 발생하지 않으나 짝패만 출력하게 됨(“ONE ONE”부터 “SIX SIX”)
