@@ -403,7 +403,47 @@ Vector<Subscriber> subscribers = new Vector<Subscriber>();
 * 인터페이스가 없는 경우에는 필요한 기능을 제공하는 클래스 가운데 가장 일반적인 클래스를 클래스 계층 안에서 찾아서 이용
 <br>
 
-## 8. 신중하게 최적화하라
+## 8. 리플렉션 대신 인터페이스를 이용하라
+* java.lang.reflect의 핵심 리플렉션 기능(core reflection facility)을 이용하면 메모리에 적재된 클래스의 정보를 가져오는 프로그램을 작성할 수 있음
+> - 리플렉션 단점
+>> - 컴파일 시점에 자료형을 검사하여 얻을 수 있는 이점들 포기
+>> - 코드 가독성 떨어짐
+>> - 성능이 낮음
+* 일반적인 프로그램은 프로그램 실행 중에 리플렉션을 통해 객체를 이용하려 하면 안됨
+* 객체 생성은 리플렉션으로 하고 객체 참조는 인터페이스나 상위 클래스를 통함
+
+ex27) 리플렉션 객체생성, 인터페이스 참조 예제
+```java
+// 객체 생성은 리플렉션으로, 참조와 사용은 인터페이스로
+public static void main(String[] args) {
+    // 클래스 이름을 Class 객체로 변환
+    Class<?> cl = null;
+    try {
+        cl = Class.forName(args[0]);
+    } catch(ClassNotFoundException e) {
+        System.err.println("Class not found.");
+        system.exit(1);
+    }
+
+    // 해당 클래스의 객체 생성
+    Set<String> s = null;
+    try {
+        s = (Set<String>) cl.newInstance();
+    } catch(IllegalAccessException e) {
+        System.err.println("Class not accessible.");
+        System.exit(1);
+    } catch(InstantiationException e) {
+        System.err.println("Class not instantiable.");
+        System.exit(1);
+    }
+
+    // 집합 이용
+    s.addAll(Arrays.asList(args).subList(1, args.length));
+    System.out.println(s);
+}
+```
+
+## 9. 신중하게 최적화하라
 * 구조적인 원칙(architectural principle) 준수
 > - 정보은닉 원칙을 지키며 시스템의 다른 부분에는 영향을 주지 않으며 독립적으로 변경할 수 있도록 설계
 * API를 설계할 때 내리는 결정들이 성능에 어떤 영향을 끼칠지 고민 필요
