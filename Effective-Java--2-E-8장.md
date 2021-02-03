@@ -277,8 +277,137 @@ public static void main(String[] args) {
 ```
 > * 지역변수 sum을 long이 아닌 Long으로 선언
 > * 오류나 경고없이 컴파일 되지만 변수가 계속 객체화와 비객체화를 반복하기 때문에 성능이 느려짐
+<br>
 
+## 5. 다른 자료형이 적절하다면 문자열 사용은 피하라
+* 문자열은 값 자료형(value type), enum자료형, 혼합 자료형(aggregate type)을 대신하기엔 부족
 
+ex18) 문자열을 혼합 자료형으로 쓴 부적절한 예제
+```java
+String compoundKey = className + "#" + i.next();
+```
+> - 필드 구분자로 사용한 문자가 필드 안에 들어가버리면 문제 발생
+> - 각 필드를 사용시 문자열 파싱에 성능이 느리고 오류 발생 가능성 높음
+> - equals, toString, compareTo 메서드 제공 불가
+> - String이 제공하는 기능만 사용 가능
+<br>
 
+* 문자열은 권한(capability)을 표현하기에 부족
 
+ex19) 문자열을 권한으로 사용하는 부적절한 예제
+```java
+// 문자열을 권한으로 사용하는, 잘못된 예제
+public class ThreadLocal {
+    private ThreadLocal() { } // 객체를 만들 수 없다
 
+    // 주어진 이름이 가리키는 스레드 지역 변수와 값 설정.
+    public static void set(String key, Object value);
+
+    // 주어진 이름이 가리키는 스레드 지역 변수의 값 반환.
+    public static Object get(String key);
+}
+```
+> - 문자열이 스레드 지역 변수의 전역적인 이름공간임
+> - 다른 클라이언트와 같은 지역 변수명을 사용한다면 동일한 변수를 공유하게 되어 오류 발생
+<br>
+
+ex20) 문자열을 위조 불가능(unforgeable) 키로 변경
+```java
+public class ThreadLocal {
+    private ThreadLocal() { } // 객체를 만들 수 없다
+
+    public static class Key { // (권한)
+        Key() { }
+    }
+
+    // 유일성이 보장되는, 위조 불가능 키를 생성
+    public static Key getKey() {
+        return new Key();
+    }
+
+    public static void set(Key key, Object value);
+    public static Object get(Key key);
+}
+```
+<br>
+
+ex21) 정적 메서드 -> 키의 객체 메서드
+```java
+public final class ThreadLocal {
+    public ThreadLocal();
+    public void set(Object value);
+    public Object get();
+}
+```
+> - 정적메서드들은 사실 더 이상 필요 없음
+> - 키의 객체 메서드(instance method)로 생성
+> - 키는 더 이상 스레드 지역변수가 아닌 자체가 스레드 지역 변수가 됨
+<br>
+
+ex22) 형 안전성을 보장하기 위해 제네릭으로 선언
+```java
+public final class ThreadLocal<T> {
+    public ThreadLocal();
+    public void set(T value);
+    public T get();
+}
+```
+<br>
+
+## 6. 문자열 연결 시 성능에 주의하라
+* n개의 문자열에 연결 연산자를 반복 적용해서 연결하는 데 드는 시간은, n^2에 비례
+          
+ex23) 청구서 예제 - 문자열을 연결하는 잘못된 방법
+```java
+// 문자열을 연결하는 잘못된 방법 - 성능이 엉망이다
+public String statement() {
+    String result = "";
+    for (int i = 0; i < numItems(); i++)
+        result += lineForItem(i); // String concatenation
+    return result;
+}
+```
+> - 항목 숫자 제곱에 비례하는 성능을 냄
+<br>
+
+* 만족스런 성능을 얻으려면 String 대신 StringBuilder를 써서 청구서를 저장
+          
+ex24) 청구서 예제 - StringBuilder 사용
+```java
+public String statement() {
+    StringBuilder b = new StringBuilder(numITems() * LINE_WIDTH);
+    for (int i = 0; i < numItems(); i++)
+        b.append(lineForItem(i));
+    return b.toString();
+}
+```
+> - append 메서드를 사용하면 항목 숫자에 비례하는 성능을 냄
+<br>
+
+## 7. 객체를 참조할 때는 그 인터페이스를 사용하라
+* 객체를 참조할 때 만일 적당한 인터페이스 자료형이 있다면 인자나 반환값, 변수, 그리고 필드의 자료형은 클래스 대신 인터페이스로 선언
+         
+ex25) 인터페이스를 자료형으로 사용하고 있는 올바를 예제
+```java
+List<Subscriber> subscribers = new Vector<Subscriber>();
+```
+<br>
+
+ex26) 클래스를 자료형으로 사용하는 부적절한 예제
+```java
+Vector<Subscriber> subscribers = new Vector<Subscriber>();
+```
+<br>
+
+* 인터페이스를 자료형으로 쓰는 습관을 들이면 프로그램은 더욱 유연해짐
+* 인터페이스가 없는 경우에는 필요한 기능을 제공하는 클래스 가운데 가장 일반적인 클래스를 클래스 계층 안에서 찾아서 이용
+<br>
+
+## 8. 신중하게 최적화하라
+* 구조적인 원칙(architectural principle) 준수
+> - 정보은닉 원칙을 지키며 시스템의 다른 부분에는 영향을 주지 않으며 독립적으로 변경할 수 있도록 설계
+* API를 설계할 때 내리는 결정들이 성능에 어떤 영향을 끼칠지 고민 필요
+> - 좋은 성능을 내기 위해 API를 급진적으로 바꾸는 것은 바람직하지 않음
+* 최적화를 시도할 때마다, 전후 성능을 측정하고 비교
+> - 시스템 구현 후 성능을 측정하여 충분히 빠르다면 끝, 그렇지 않다면 프로파일링 도구의 도움을 받아서 문제가 되는 것을 알아낸 다음 최적화
+> - 가장 먼저 확인할 점은 알고리즘
