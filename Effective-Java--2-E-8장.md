@@ -7,7 +7,7 @@
 * 거의 모든 지역 변수 선언에는 초기값(initializer)이 포함
 * while문 보다는 for문 사용
 
-ex1) 컬렉션 순환 시 예제
+ex01) 컬렉션 순환 시 예제
 ```java
 // 컬렉션을 순회할 때는 이 숙어대로 하는 것이 바람직
 for (Element e : c) {
@@ -16,7 +16,7 @@ for (Element e : c) {
 ```
 <br>
 
-ex2) while문 사용 시 발견되는 버그
+ex02) while문 사용 시 발견되는 버그
 ```java
 Iterator<Element> i = c.iterator();
 while (i.hasNext()) {
@@ -34,7 +34,7 @@ while (i.hasNext()) {                 // 버그!
 > - i가 유효범위 안에 있기 때문에 컴파일 및 실행이 되지만 의도와 맞지 않게 동작함
 <br>
 
-ex3) for문을 사용한 예제
+ex03) for문을 사용한 예제
 ```java
 for (Iterator<Element> i = c.iterator(); i.hasNext(); } {
     soSomething(i.next());
@@ -51,7 +51,7 @@ for (Iterator<Element> i2 = c2.iterator(); i.hasNext(); } {
 > - while문 보다 코드 길이가 짧아서 가독성 높음
 <br>
 
-ex4) 순환문 내에 두 개의 변수를 선언하는 예제
+ex04) 순환문 내에 두 개의 변수를 선언하는 예제
 ```java
 for (int i = 0; n = expensiveComputation(); i < n; i++ ) {
     doSomthing(i);
@@ -65,7 +65,7 @@ for (int i = 0; n = expensiveComputation(); i < n; i++ ) {
 ## 2. for문 보다는 for-each문을 사용하라
 * for-each문은 전통적인 for문에 비해 명료하고 버그 발생 가능성도 적으며, 성능도 for문에 뒤지지 않음
 
-ex5) 컬렉션이나 배열 순회 시 예제
+ex05) 컬렉션이나 배열 순회 시 예제
 ```java
 // 컬렉션이나 배열 순회할 때는 이 숙어를 따르자
 for (Element e : elements) {
@@ -76,7 +76,7 @@ for (Element e : elements) {
 > - 해석 : elements 안에 있는 e 각각에 대해서 순회
 <br>
 
-ex6) 두 개의 컬렉션에 대한 순환문을 중첩시킬 때 발생하는 버그
+ex06) 두 개의 컬렉션에 대한 순환문을 중첩시킬 때 발생하는 버그
 ```java
 enum Suit { CLUB, DIAMOND, HEART, SPADE }
 enum Rank { ACE, DEUCE, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT,
@@ -94,7 +94,7 @@ deck.add(new Card(i.next, j.next()));
 > - NoSuchElementException 발생
 <br>
 
-ex7) 두 개의 컬렉션에 대한 순환문을 중첩시킬 때 발생하는 버그2
+ex07) 두 개의 컬렉션에 대한 순환문을 중첩시킬 때 발생하는 버그2
 ```java
 // 주사위를 두 번 굴렸을 때 얻을 수 있는 모든 조합 출력
 enum Face { ONE, TWO, THREE, FOUR, FIVE, SIX }
@@ -108,7 +108,7 @@ System.out.println(i.next() + " " + j.next());
 > - 위 프로그램은 예외를 발생하지 않으나 짝패만 출력하게 됨(“ONE ONE”부터 “SIX SIX”)
 <br>
 
-ex8) ex6)을 해결하기 위한 방법
+ex08) ex06)을 해결하기 위한 방법
 ```java
 for (Iterator<Suit> i = suits.iterator(); i.hasNext(); ) {
     Suit suit = i.next();
@@ -119,7 +119,7 @@ deck.add(new Card(suit, j.next()));
 > - 바깥쪽 순환문의 유효범위 안에 새로운 변수 추가
 <br>
 
-ex9) for-each문을 중첩하여 간결하게 코딩한 예제
+ex09) for-each문을 중첩하여 간결하게 코딩한 예제
 ```java
 for (Suit suit : suits)
     for (Rank rank : ranks)
@@ -220,7 +220,7 @@ public static void main(String[] args) {
 
 * 객체화된 기본 자료형에 == 연산자를 사용하는 것은 오류
 
-ex15) 비교자(comparator) 오류 예제
+ex14) 비교자(comparator) 오류 예제
 ```java
 Comparator<Integer> naturalOrder = new Comparator<Integer>() {
     public int compare(Integer first, Integer second) {
@@ -232,7 +232,7 @@ Comparator<Integer> naturalOrder = new Comparator<Integer>() {
 > * ==는 false를 반환하였으므로 잘못된 값이라는 것을 알 수 있음
 <br>
 
-ex16) 비교자(comparator) 오류 해결 예제
+ex15) 비교자(comparator) 오류 해결 예제
 ```java
 Comparator<Integer> naturalOrder = new Comparator<Integer>() {
     public int compare(Integer first, Integer second) {
@@ -247,7 +247,7 @@ Comparator<Integer> naturalOrder = new Comparator<Integer>() {
 
 * 객체화된 기본 자료형과 기본 자료형을 한 표현식 안에 뒤섞으면 비객체화가 자동으로 일어나며, 그 과정에서 NullPointerException이 발생
         
-ex17) 객체화된 기본자료형 비교시 오류
+ex16) 객체화된 기본자료형 비교시 오류
 ```java
 public class Unbelievable {
     static Integer i;
